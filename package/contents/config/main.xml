@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="workspace" type="String"><default></default></entry>
+        <entry name="defaultModel" type="String"><default></default></entry>
+        <entry name="allowWrites" type="Bool"><default>false</default></entry>
+        <entry name="askApproval" type="Bool"><default>false</default></entry>
+        <entry name="temporary" type="Bool"><default>false</default></entry>
+        <entry name="minimal" type="Bool"><default>false</default></entry>
+        <entry name="showTitle" type="Bool"><default>true</default></entry>
+        <entry name="showActivity" type="Bool"><default>true</default></entry>
+        <entry name="showNew" type="Bool"><default>true</default></entry>
+        <entry name="showClear" type="Bool"><default>true</default></entry>
+        <entry name="showHistory" type="Bool"><default>true</default></entry>
+        <entry name="showSend" type="Bool"><default>true</default></entry>
+    </group>
+</kcfg>

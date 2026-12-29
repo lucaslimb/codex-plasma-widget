@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "local.codex.chat",
+        "Name": "Codex Chat",
+        "Description": "Chat with Codex from the Plasma desktop",
+        "Icon": "utilities-terminal",
+        "Category": "Utilities",
+        "Version": "0.2.2"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
