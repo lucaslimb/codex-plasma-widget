@@ -1,16 +1,116 @@
 import QtQuick
-import QtQuick.Controls as Controls
-import QtQuick.Layouts
 import QtCore
+import QtQuick.Window
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
 PlasmoidItem {
     id: root
 
-    preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
-                             || Plasmoid.formFactor === PlasmaCore.Types.Vertical
-                             ? compactRepresentation : fullRepresentation
+    readonly property bool verticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool inPanel: verticalPanel || Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+    property string panelDraft: ""
+
+    preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
+
+    function openPanelChat() {
+        if (!root.inPanel || !root.compactRepresentationItem)
+            return
+        panelPopup.show()
+        panelPopup.requestActivate()
+        panelChat.focusComposer()
+    }
+
+    onExpandedChanged: () => {
+        if (root.inPanel && root.expanded) {
+            root.expanded = false
+            root.openPanelChat()
+        }
+    }
+
+    PlasmaCore.Dialog {
+        id: panelPopup
+
+        visualParent: root.compactRepresentationItem
+        location: Plasmoid.location
+        type: PlasmaCore.Dialog.AppletPopup
+        flags: Qt.WindowStaysOnTopHint
+        hideOnWindowDeactivate: true
+        backgroundHints: panelChat.hasPanelContent ? PlasmaCore.Dialog.StandardBackground
+                                                   : PlasmaCore.Dialog.NoBackground
+
+        Item {
+            id: panelSurface
+
+            property Item activeCorner: null
+            readonly property int maxWidth: Math.max(300, Screen.width - 48)
+            readonly property int maxHeight: Math.max(200, Screen.height - 88)
+
+            function boundedWidth(value) {
+                return Math.min(maxWidth, Math.max(300, value))
+            }
+
+            function boundedHeight(value) {
+                return Math.min(maxHeight, Math.max(200, value))
+            }
+
+            width: boundedWidth(panelChat.hasPanelContent ? (activeCorner ? activeCorner.previewWidth
+                                                                          : Plasmoid.configuration.panelChatWidth)
+                                                          : 440)
+            height: panelChat.hasPanelContent ? boundedHeight(activeCorner ? activeCorner.previewHeight
+                                                                          : Plasmoid.configuration.panelChatHeight)
+                                              : panelChat.composerHeight
+
+            ChatView {
+                id: panelChat
+
+                anchors.fill: parent
+                anchors.margins: hasPanelContent ? 6 : 0
+                controller: root
+                panelMode: true
+                settings: Plasmoid.configuration
+                messages: transcript
+                activity: activityLog
+                savedThreads: savedChats
+
+                Shortcut {
+                    sequence: "Escape"
+                    onActivated: panelPopup.hide()
+                }
+            }
+
+            Item {
+                id: resizeOverlay
+
+                parent: panelPopup.contentItem
+                anchors.fill: parent
+                visible: panelChat.hasPanelContent
+                z: 1
+
+                Repeater {
+                    id: corners
+                    model: 4
+
+                    PanelResizeHandle {
+                        id: corner
+
+                        required property int index
+                        fromLeft: index % 2 === 0
+                        fromTop: index < 2
+                        sizeSource: panelSurface
+
+                        onResizeStarted: panelSurface.activeCorner = corner
+                        onResizeCanceled: panelSurface.activeCorner = null
+                        onResizeCommitted: (width, height) => {
+                            Plasmoid.configuration.panelChatWidth = panelSurface.boundedWidth(width)
+                            Plasmoid.configuration.panelChatHeight = panelSurface.boundedHeight(height)
+                            panelSurface.activeCorner = null
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     property string threadId: ""
     property string turnId: ""
@@ -342,11 +442,9 @@ PlasmoidItem {
         }
     }
 
-    compactRepresentation: Controls.ToolButton {
-        icon.name: "utilities-terminal"
-        text: i18n("Codex Chat")
-        display: Controls.AbstractButton.IconOnly
-        onClicked: root.expanded = !root.expanded
+    compactRepresentation: PanelComposer {
+        controller: root
+        vertical: root.verticalPanel
     }
 
     fullRepresentation: ChatView {

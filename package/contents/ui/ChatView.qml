@@ -11,19 +11,28 @@ ColumnLayout {
     required property var messages
     required property var activity
     required property var savedThreads
+    property bool panelMode: false
+
+    function focusComposer() {
+        composer.forceActiveFocus(Qt.PopupFocusReason)
+    }
 
     readonly property bool hasMessages: messages.count > 0
     readonly property bool history: controller.historyVisible
     readonly property bool busy: controller.working || controller.loadingHistory
-    readonly property bool showContent: !settings.minimal || hasMessages || history || controller.working
+    readonly property bool hasPanelContent: hasMessages || history || busy || controller.status.length > 0
+    readonly property bool showContent: panelMode ? hasPanelContent
+                                                   : (hasMessages || history || controller.working)
+    readonly property int composerHeight: composerRow.implicitHeight + 2 * Kirigami.Units.smallSpacing
+    readonly property bool showHeader: settings.showTitle && (!panelMode || hasPanelContent)
     Layout.minimumWidth: 245
-    Layout.minimumHeight: settings.minimal ? 52 : 160
+    Layout.minimumHeight: 52
     Layout.preferredWidth: 440
-    Layout.preferredHeight: settings.minimal ? 76 : 310
+    Layout.preferredHeight: 76
     spacing: Kirigami.Units.smallSpacing
 
     RowLayout {
-        visible: !view.settings.minimal
+        visible: view.showHeader
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.smallSpacing
         Layout.leftMargin: Kirigami.Units.smallSpacing
@@ -177,13 +186,20 @@ ColumnLayout {
             }
             Controls.TextArea {
                 Layout.fillWidth: true
-                text: entry.message
-                textFormat: TextEdit.PlainText
+                readonly property bool isReply: entry.speaker === i18n("Codex")
+                textFormat: isReply ? TextEdit.MarkdownText : TextEdit.PlainText
+                // Keep model-provided images from loading local or remote resources.
+                text: isReply ? entry.message.replace(/!\[/g, "&#33;[").replace(/<(img|link)(?=[\s/>])/gi, "&lt;$1")
+                              : entry.message
                 readOnly: true
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
                 padding: 0
                 background: null
+                onLinkActivated: link => {
+                    if (/^https?:\/\//i.test(link))
+                        Qt.openUrlExternally(link)
+                }
                 onTextChanged: {
                     if (conversation.atYEnd)
                         Qt.callLater(() => conversation.positionViewAtEnd())
@@ -225,9 +241,12 @@ ColumnLayout {
 
     ListView {
         id: activityView
-        visible: !view.history && view.settings.showActivity && view.controller.activityVisible
+        visible: !view.history && view.settings.showActivity && view.controller.activityVisible && view.activity.count > 0
         Layout.fillWidth: true
-        Layout.preferredHeight: visible ? Math.min(85, view.height * 0.3) : 0
+        readonly property real heightLimit: Math.min(Kirigami.Units.gridUnit * 3, view.height * 0.18)
+        Layout.preferredHeight: visible ? Math.min(contentHeight, heightLimit) : 0
+        Layout.maximumHeight: heightLimit
+        Layout.fillHeight: false
         clip: true
         model: view.activity
         spacing: 2
@@ -240,6 +259,7 @@ ColumnLayout {
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             font.family: "monospace"
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
         }
     }
 
@@ -290,13 +310,16 @@ ColumnLayout {
     }
 
     RowLayout {
+        id: composerRow
+
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
+        Layout.margins: view.panelMode ? Kirigami.Units.smallSpacing : 0
 
         Loader {
             sourceComponent: actions
             active: visible
-            visible: view.settings.minimal
+            visible: !view.showHeader && (!view.panelMode || view.hasPanelContent)
         }
 
         Controls.TextField {
@@ -306,17 +329,26 @@ ColumnLayout {
             placeholderText: i18n("Message Codex…")
             Accessible.name: placeholderText
             maximumLength: 12000
+            text: view.panelMode ? view.controller.panelDraft : ""
             selectByMouse: true
+            onTextEdited: {
+                if (view.panelMode)
+                    view.controller.panelDraft = text
+            }
             onAccepted: submit()
 
             function submit() {
-                if (view.controller.send(text))
-                    clear()
+                if (view.controller.send(text)) {
+                    if (view.panelMode)
+                        view.controller.panelDraft = ""
+                    else
+                        clear()
+                }
             }
         }
 
         Controls.Button {
-            visible: view.settings.showSend
+            visible: view.panelMode || view.settings.showSend
             display: Controls.AbstractButton.IconOnly
             highlighted: true
             icon.name: "document-send"

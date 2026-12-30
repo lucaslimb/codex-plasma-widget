@@ -4,7 +4,6 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 
 KCM.SimpleKCM {
-    property alias cfg_minimal: minimal.checked
     property alias cfg_showTitle: titleToggle.checked
     property alias cfg_showActivity: activity.checked
     property alias cfg_showNew: newChat.checked
@@ -13,11 +12,6 @@ KCM.SimpleKCM {
     property alias cfg_showSend: send.checked
 
     Kirigami.FormLayout {
-        Controls.CheckBox {
-            id: minimal
-            Kirigami.FormData.label: i18n("Layout:")
-            text: i18n("Minimalist")
-        }
         Controls.CheckBox {
             id: titleToggle
             Kirigami.FormData.label: i18n("Show:")

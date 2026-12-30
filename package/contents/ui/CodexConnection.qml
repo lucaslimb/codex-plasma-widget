@@ -50,7 +50,7 @@ Item {
                 outbox.push({
                     method: "initialize", id: id,
                     params: {
-                        clientInfo: {name: "codex_plasma_chat", title: "Codex Chat for Plasma", version: "0.2.2"},
+                        clientInfo: {name: "codex_plasma_chat", title: "Codex Chat for Plasma", version: "1.0.0"},
                         capabilities: {optOutNotificationMethods: ["item/reasoning/textDelta", "rawResponseItem/completed"]}
                     }
                 })

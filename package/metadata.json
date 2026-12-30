@@ -3,10 +3,10 @@
     "KPlugin": {
         "Id": "local.codex.chat",
         "Name": "Codex Chat",
-        "Description": "Chat with Codex from the Plasma desktop",
+        "Description": "Chat with Codex from the Plasma desktop or panel",
         "Icon": "utilities-terminal",
         "Category": "Utilities",
-        "Version": "0.2.2"
+        "Version": "1.0.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }
