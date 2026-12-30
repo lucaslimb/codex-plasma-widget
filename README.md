@@ -10,7 +10,7 @@
 
 | Desktop widget | Panel composer |
 | :---: | :---: |
-| ![Compact desktop chat with a reply and message controls](images/widget.png) | ![Frameless message field below the Codex panel button](images/widget-2.png) |
+| ![Compact desktop chat with a reply and message controls](images/widget.png) | ![From Panel](images/widget-4.png) ![Frameless message field below the Codex panel button](images/widget-2.png) |
 
 ## What you can do
 
